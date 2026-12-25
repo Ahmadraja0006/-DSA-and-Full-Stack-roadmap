@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Two Rails — DSA + Full Stack Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+  :root{
+    --ink:#f2f4fd;
+    --ink-soft:#b6bbdc;
+    --paper:#040512;
+    --paper-raised:#0e1020;
+    --line:#242642;
+    --amber:#9d6bff;
+    --amber-deep:#6c3ff0;
+    --teal:#2de3c4;
+    --teal-deep:#0e9c86;
+    --violet:#ff5fb3;
+    --violet-deep:#c2288f;
+    --sky:#4fc3ff;
+    --sky-deep:#1477c9;
+    --rose:#ffcb47;
+    --rose-deep:#d69400;
+    --text:#e3e5f7;
+    --text-mute:#7a7fa3;
+    --done:#34e28a;
+    --code-bg:#020309;
+    --radius:14px;
+    --shadow: 0 2px 8px rgba(0,0,0,0.5), 0 1px 0 rgba(0,0,0,0.35);
+    --shadow-lift: 0 26px 60px rgba(0,0,0,0.6), 0 8px 22px rgba(0,0,0,0.45);
+    --glow-a: rgba(157,107,255,0.4);
+    --glow-b: rgba(45,227,196,0.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  html{ scroll-behavior:smooth; }
+  body{
+    background:
+      radial-gradient(ellipse 820px 460px at 8% -10%, rgba(157,107,255,0.22), transparent 62%),
+      radial-gradient(ellipse 820px 460px at 108% 4%, rgba(45,227,196,0.17), transparent 60%),
+      radial-gradient(ellipse 640px 420px at 50% 115%, rgba(255,95,179,0.09), transparent 65%),
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px) 0 0/100% 34px,
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px) 0 0/34px 100%,
+      var(--paper);
+    background-attachment: fixed, fixed, fixed, scroll, scroll, fixed;
+    color:var(--text);
+    font-family:'JetBrains Mono','IBM Plex Mono',monospace;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+  body::before{
+    content:""; position:fixed; top:0; left:0; right:0; height:3px; z-index:50;
+    background:linear-gradient(90deg, var(--amber), var(--teal), var(--violet), var(--amber));
+    background-size:300% 100%;
+    animation: flowBar 8s linear infinite;
+  }
+  @keyframes flowBar{ 0%{background-position:0% 0;} 100%{background-position:300% 0;} }
+  ::selection{ background: var(--amber); color: #fff; }
+  a{ color:inherit; }
+
+  ::-webkit-scrollbar{ width:10px; height:10px; }
+  ::-webkit-scrollbar-track{ background:var(--paper); }
+  ::-webkit-scrollbar-thumb{ background:var(--line); border-radius:20px; border:2px solid var(--paper); }
+  ::-webkit-scrollbar-thumb:hover{ background:var(--amber-deep); }
+
+  .wrap{ max-width:1120px; margin:0 auto; padding: 0 18px 90px; }
+
+  /* Sticky glass header */
+  header.top{
+    position:relative; z-index:20;
+    background: rgba(4,5,18,0.82);
+    padding: 22px 0 18px;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 1px 0 rgba(157,107,255,0.12);
+  }
+  /* Compact sticky sub-bar: only the tabs stay pinned while scrolling, not the whole header */
+  .track-tabs{
+    position:sticky; top:0; z-index:15;
+    background: rgba(4,5,18,0.92);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    padding:10px 0; margin:0 0 18px;
+    border-bottom:1px solid var(--line);
+  }
+  header.top .wrap{ padding-bottom:0; }
+  .top-inner{ display:flex; flex-direction:column; gap:16px; min-width:0; }
+  .kicker{
+    font-family:'JetBrains Mono','IBM Plex Mono',monospace;
+    font-size:11px; letter-spacing:0.1em; color:var(--text-mute);
+    display:flex; align-items:center; gap:8px;
+  }
+  .kicker::before{
+    content:""; width:7px; height:7px; border-radius:50%;
+    background:var(--teal); box-shadow:0 0 8px var(--teal); flex-shrink:0;
+    animation: blinkDot 1.8s ease-in-out infinite;
+  }
+  @keyframes blinkDot{ 0%,100%{opacity:1;} 50%{opacity:0.25;} }
+  h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:800;
+    font-size: clamp(30px, 6.5vw, 48px);
+    line-height:1.02;
+    margin:2px 0 0 0;
+    letter-spacing:-0.025em;
+    background: linear-gradient(100deg, var(--amber) 8%, var(--teal) 55%, var(--violet) 95%);
+    background-size:200% 100%;
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+    animation: gradientShift 6s ease-in-out infinite;
+  }
+  @keyframes gradientShift{ 0%,100%{background-position:0% 0;} 50%{background-position:100% 0;} }
+  .sub{ max-width:600px; color:var(--text-mute); font-size:13.5px; margin-top:2px; }
+
+  .hero-row{ display:flex; gap:22px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+
+  .ring-block{ display:flex; align-items:center; gap:16px; }
+  .ring-wrap{ position:relative; width:84px; height:84px; flex-shrink:0; }
+  .ring-wrap svg{ width:100%; height:100%; transform:rotate(-90deg); }
+  .ring-track{ fill:none; stroke:var(--line); stroke-width:8; }
+  .ring-fill{ fill:none; stroke:url(#ringGrad); stroke-width:8; stroke-linecap:round; transition: stroke-dashoffset .5s cubic-bezier(.4,0,.2,1); filter: drop-shadow(0 0 8px var(--glow-a)); }
+  .ring-label{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:18px; color:var(--ink);
+  }
+  .ring-meta .t1{ font-weight:600; font-size:13.5px; color:var(--ink); }
+  .ring-meta .t2{ font-size:12px; color:var(--text-mute); font-family:'JetBrains Mono','IBM Plex Mono',monospace; }
+
+  .mini-stats{ display:flex; gap:10px; flex-wrap:wrap; }
+  .mini{
+    position:relative;
+    background:linear-gradient(180deg, rgba(255,255,255,0.03), transparent), var(--paper-raised);
+    border:1px solid var(--line); border-left:3px solid var(--line);
+    border-radius:var(--radius);
+    padding:10px 14px; min-width:118px; box-shadow:var(--shadow);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .mini:hover{ transform:translateY(-2px); }
+  .mini .num{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:20px; line-height:1; }
+  .mini .lbl{ font-size:11px; color:var(--text-mute); margin-top:3px; font-family:'JetBrains Mono','IBM Plex Mono',monospace; letter-spacing:0.03em; }
+  .mini.dsa{ border-left-color:var(--amber); }
+  .mini.fs{ border-left-color:var(--teal); }
+  .mini.dsa .num{ color:var(--amber); }
+  .mini.fs .num{ color:var(--teal); }
+  .mini.dsa:hover{ border-color:var(--amber-deep); box-shadow:var(--shadow), 0 0 20px rgba(157,107,255,0.18); }
+  .mini.fs:hover{ border-color:var(--teal-deep); box-shadow:var(--shadow), 0 0 20px rgba(45,227,196,0.16); }
+
+  .toolbar{ display:flex; gap:9px; flex-wrap:wrap; align-items:center; }
+  #search{
+    flex:1; min-width:180px;
+    padding:10px 14px;
+    border:1px solid var(--line); border-radius:var(--radius);
+    background:var(--paper-raised);
+    font-family:'JetBrains Mono','IBM Plex Mono',monospace; font-size:13.5px; color:var(--text);
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  #search::placeholder{ color:var(--text-mute); }
+  #search:focus{ outline:none; border-color:var(--amber-deep); box-shadow:0 0 0 3px rgba(157,107,255,0.18); }
+  button.ghost{
+    padding:10px 15px; border-radius:var(--radius); border:1px solid var(--line);
+    background:var(--paper-raised); font-family:'JetBrains Mono','IBM Plex Mono',monospace; font-weight:600; font-size:12px;
+    color:var(--text); cursor:pointer; white-space:nowrap; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease, color .15s ease;
+  }
+  button.ghost:hover{ border-color:var(--amber-deep); box-shadow:0 0 16px rgba(157,107,255,0.22); color:var(--ink); transform:translateY(-1px); }
+  button.ghost.active{ background:linear-gradient(135deg, var(--amber-deep), var(--teal-deep)); color:#fff; border-color:transparent; }
+  button.ghost:focus-visible{ outline:2px solid var(--amber); outline-offset:1px; }
+
+  main{ padding-top:22px; }
+
+  /* Tab switcher — DSA and Full Stack are fully separate views now */
+  .track-tabs{ display:flex; gap:10px; }
+  .tab-btn{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:9px; flex-wrap:wrap; row-gap:3px;
+    padding:14px 12px; border-radius:16px; border:1.5px solid var(--line);
+    background:var(--paper-raised); font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15.5px;
+    color:var(--text-mute); cursor:pointer; transition:all .18s ease; box-shadow:var(--shadow);
+    position:relative; overflow:hidden;
+  }
+  .tab-btn .tab-dot{ width:9px; height:9px; border-radius:50%; background:var(--line); transition:background .15s ease, box-shadow .15s ease; flex-shrink:0; }
+  .tab-btn .tab-pct{ font-family:'JetBrains Mono','IBM Plex Mono',monospace; font-size:11.5px; font-weight:600; color:var(--text-mute); }
+  .tab-btn:hover{ border-color:var(--text-mute); transform:translateY(-1px); }
+  .tab-btn.dsa.active{ border-color:var(--amber-deep); background:linear-gradient(180deg, rgba(157,107,255,0.18), var(--paper-raised)); color:var(--ink); box-shadow:var(--shadow-lift), 0 0 28px rgba(157,107,255,0.22); }
+  .tab-btn.dsa.active .tab-dot{ background:var(--amber); box-shadow:0 0 9px var(--amber); }
+  .tab-btn.fs.active{ border-color:var(--teal-deep); background:linear-gradient(180deg, rgba(45,227,196,0.16), var(--paper-raised)); color:var(--ink); box-shadow:var(--shadow-lift), 0 0 28px rgba(45,227,196,0.2); }
+  .tab-btn.fs.active .tab-dot{ background:var(--teal); box-shadow:0 0 9px var(--teal); }
+
+  .tracks{ display:block; }
+  .track{ display:none; min-width:0; padding:20px 22px 26px; border-radius:20px; border:1px solid transparent; }
+  .track.active{ display:block; }
+  .track.dsa{
+    background: linear-gradient(180deg, rgba(157,107,255,0.1), rgba(157,107,255,0.02) 260px, transparent 420px);
+    border-color: rgba(157,107,255,0.2);
+  }
+  .track.fs{
+    background: linear-gradient(180deg, rgba(45,227,196,0.1), rgba(45,227,196,0.02) 260px, transparent 420px);
+    border-color: rgba(45,227,196,0.18);
+  }
+  @media (max-width: 640px){ .track{ padding:16px 2px 20px; border-color:transparent; background:none; } }
+
+  .track-head{ display:flex; align-items:baseline; flex-wrap:wrap; gap:8px; justify-content:space-between; margin-bottom:16px; }
+  .track-head h2{ font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:700; margin:0; color:var(--ink); }
+  .track.dsa .track-head h2::before{ content:"◆ "; color:var(--amber); font-size:14px; }
+  .track.fs .track-head h2::before{ content:"◆ "; color:var(--teal); font-size:14px; }
+  .track-head .pct{
+    font-family:'JetBrains Mono','IBM Plex Mono',monospace; font-size:11.5px; font-weight:600; color:#fff;
+    background:var(--text-mute); padding:3px 10px; border-radius:20px;
+  }
+  .track.dsa .track-head .pct{ background:linear-gradient(135deg, var(--amber-deep), var(--amber)); }
+  .track.fs .track-head .pct{ background:linear-gradient(135deg, var(--teal-deep), var(--teal)); color:#04150f; }
+
+  /* Sub-section grouping inside Full Stack (Frontend / Backend / Database / …) */
+  .group-head{ display:flex; align-items:center; gap:10px; margin:26px 0 12px; padding-left:34px; }
+  .group-head:first-of-type{ margin-top:2px; }
+  .group-head .g-line{ flex:1; height:1px; background:var(--line); }
+  .group-head .g-label{
+    font-family:'JetBrains Mono','IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.09em; text-transform:uppercase;
+    padding:4px 11px; border-radius:20px; border:1.5px solid var(--line); background:var(--paper-raised);
+    color:var(--text-mute); white-space:nowrap;
+  }
+  .group-head[data-group="Frontend"] .g-label{ border-color:var(--teal-deep); color:var(--teal); }
+  .group-head[data-group="Backend"] .g-label{ border-color:var(--violet-deep); color:var(--violet); }
+  .group-head[data-group="Database"] .g-label{ border-color:var(--sky-deep); color:var(--sky); }
+  .group-head[data-group="Tools & DevOps"] .g-label{ border-color:var(--line); color:var(--text-mute); }
+  .group-head[data-group="Practice & Systems"] .g-label{ border-color:var(--rose-deep); color:var(--rose); }
+
+  .rail{ position:relative; padding-left:34px; min-width:0; }
+  .rail::before{ content:""; position:absolute; left:13px; top:4px; bottom:4px; width:2px; background:var(--line); }
+  .track.dsa .rail::before{ background: linear-gradient(var(--amber), var(--line) 85%); }
+  .track.fs .rail::before{ background: linear-gradient(var(--teal), var(--line) 85%); }
+
+  .station{ position:relative; margin-bottom:14px; min-width:0; }
+  .station-index{
+    position:absolute; left:-34px; top:10px; width:28px; height:28px; border-radius:9px;
+    background:var(--paper-raised); border:2px solid var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono','IBM Plex Mono',monospace; font-size:11px; font-weight:700; color:var(--ink);
+  }
+  .station.complete .station-index{ background:var(--done); border-color:var(--done); color:#04170d; box-shadow:0 0 10px rgba(52,226,138,0.45); }
+  .station.current .station-index{ background:var(--amber-deep); border-color:var(--amber); color:#fff; box-shadow:0 0 10px rgba(157,107,255,0.5); }
+  .track.fs .station.current .station-index{ background:var(--teal-deep); border-color:var(--teal); color:#04150f; box-shadow:0 0 10px rgba(45,227,196,0.45); }
+
+  .station-card{
+    background:linear-gradient(180deg, rgba(255,255,255,0.025), transparent 60px), var(--paper-raised);
+    border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow: var(--shadow); overflow:hidden; transition: box-shadow .18s ease, border-color .18s ease, transform .18s ease;
+  }
+  .station-card:hover{ transform:translateY(-1px); border-color:var(--text-mute); }
+  .station-card.open{ box-shadow: var(--shadow-lift); }
+  .track.dsa .station-card.open{ box-shadow: var(--shadow-lift), 0 0 0 1px rgba(157,107,255,0.3); border-color:var(--amber-deep); }
+  .track.fs .station-card.open{ box-shadow: var(--shadow-lift), 0 0 0 1px rgba(45,227,196,0.28); border-color:var(--teal-deep); }
+
+  .station-head{
+    display:flex; align-items:center; flex-wrap:wrap; row-gap:6px;
+    justify-content:space-between; gap:10px;
+    padding:14px 16px; cursor:pointer; user-select:none;
+  }
+  .station-head .htitle{ display:flex; align-items:center; gap:9px; flex-wrap:wrap; row-gap:4px; font-weight:600; font-size:14px; color:var(--text); flex:1 1 180px; min-width:0; word-break:break-word; }
+  .badge-current{
+    font-family:'JetBrains Mono','IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:0.05em;
+    padding:2px 8px; border-radius:20px; background:linear-gradient(135deg, var(--amber-deep), var(--violet)); color:#fff;
+    animation: pulseGlow 2.2s ease-in-out infinite;
+  }
+  @keyframes pulseGlow{
+    0%,100%{ box-shadow:0 0 0 0 rgba(157,107,255,0.5); }
+    50%{ box-shadow:0 0 0 6px rgba(157,107,255,0); }
+  }
+  .station-head .progress-text{ font-family:'JetBrains Mono','IBM Plex Mono',monospace; font-size:11.5px; color:var(--text-mute); white-space:nowrap; margin-left:auto; }
+  .chev{ transition: transform 0.2s ease; color:var(--text-mute); flex-shrink:0; }
+  .station-card.open .chev{ transform: rotate(90deg); color:var(--amber); }
+  .track.fs .station-card.open .chev{ color:var(--teal); }
+
+  .bar{ height:4px; background:var(--line); }
+  .bar > span{ display:block; height:100%; background:linear-gradient(90deg, var(--amber-deep), var(--amber)); transition: width .3s ease; box-shadow:0 0 8px rgba(157,107,255,0.4); }
+  .track.fs .bar > span{ background:linear-gradient(90deg, var(--teal-deep), var(--teal)); box-shadow:0 0 8px rgba(45,227,196,0.35); }
+
+  .body{ display:none; border-top:1px solid var(--line); }
+  .station-card.open .body{ display:block; }
+
+  /* Concept panel */
+  .concept{ padding:16px; border-bottom:1px solid var(--line); background: repeating-linear-gradient(135deg, rgba(255,255,255,0.018) 0 10px, transparent 10px 20px); }
+  .concept-label{
+    font-family:'JetBrains Mono','IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.09em;
+    color:var(--text-mute); margin-bottom:7px; text-transform:uppercase;
+    display:flex; align-items:center; gap:6px;
+  }
+  .concept-label::before{ content:"◇"; color:var(--amber); }
+  .track.fs .concept-label::before{ color:var(--teal); }
+  .concept p{ margin:0 0 12px; font-size:13.5px; color:var(--ink-soft); }
+  .concept p:last-of-type{ margin-bottom:14px; }
+  .code-panel{ position:relative; background:var(--code-bg); border-radius:10px; overflow:hidden; border:1px solid var(--line); padding-top:24px; }
+  .code-panel::before{
+    content:""; position:absolute; top:10px; left:12px; width:9px; height:9px; border-radius:50%;
+    background:#ff5f57; box-shadow: 16px 0 0 #febc2e, 32px 0 0 #28c840;
+  }
+  .code-lang{
+    position:absolute; top:9px; right:11px; font-family:'JetBrains Mono','IBM Plex Mono',monospace;
+    font-size:9.5px; letter-spacing:0.08em; color:#6b7186; text-transform:uppercase;
+  }
+  .code-panel pre{ margin:0; padding:2px 15px 14px; overflow-x:auto; max-width:100%; }
+  .code-panel code{
+    font-family:'JetBrains Mono','IBM Plex Mono',monospace; font-size:12px; line-height:1.65;
+    color:#dfe2ee; white-space:pre;
+  }
+  body.hide-concepts .concept{ display:none; }
+
+  .hljs-keyword,.hljs-built_in{ color:var(--amber); }
+  .hljs-string{ color:#7fd9ac; }
+  .hljs-comment{ color:#6b7186; font-style:italic; }
+  .hljs-number,.hljs-literal{ color:var(--rose); }
+  .hljs-title.function_,.hljs-title.class_{ color:var(--sky); }
+  .hljs-params{ color:#c7cbdc; }
+  .hljs-attr,.hljs-property{ color:var(--sky); }
+  .hljs-tag{ color:var(--amber); }
+  .hljs-name{ color:var(--sky); }
+
+  .item{ display:flex; align-items:center; flex-wrap:wrap; gap:10px; row-gap:6px; padding:11px 16px; border-bottom:1px solid var(--line); font-size:13.5px; transition:background .15s ease; }
+  .item:hover{ background:rgba(255,255,255,0.02); }
+  .item:last-child{ border-bottom:none; }
+  .item.hidden{ display:none; }
+  .item input[type=checkbox]{ width:18px; height:18px; flex-shrink:0; accent-color:var(--amber); cursor:pointer; }
+  .track.fs .item input[type=checkbox]{ accent-color:var(--teal); }
+  .item .name{ flex:1 1 160px; min-width:0; color:var(--text); word-break:break-word; }
+  .item.checked .name{ color:var(--text-mute); text-decoration:line-through; text-decoration-color:var(--line); }
+  .item .tag{
+    font-family:'JetBrains Mono','IBM Plex Mono',monospace; font-size:10.5px; color:var(--text-mute);
+    background:var(--paper); border:1px solid var(--line); padding:1px 6px; border-radius:5px; flex-shrink:0;
+  }
+  .item a.solve{
+    font-size:12px; font-weight:600; text-decoration:none; white-space:nowrap;
+    color:var(--amber); border-bottom:1px solid var(--amber); flex-shrink:0;
+  }
+  .track.fs .item a.solve{ color:var(--teal); border-bottom-color:var(--teal); }
+  .item a.solve:hover{ opacity:0.65; }
+
+  footer.note{
+    max-width:1120px; margin: 40px auto 0; padding: 18px 18px 0;
+    font-size:11.5px; color:var(--text-mute); border-top:1px solid var(--line);
+  }
+  footer.note code{ font-family:'JetBrains Mono','IBM Plex Mono',monospace; background:var(--paper-raised); padding:1px 5px; border-radius:4px; border:1px solid var(--line); }
+
+  @media (max-width: 640px){
+    .tab-btn{ font-size:13.5px; padding:12px 8px; }
+    .wrap{ padding:0 14px 70px; }
+  }
+
+  @media (max-width: 480px){
+    header.top{ padding:16px 0 14px; }
+    .kicker{ font-size:10px; }
+    h1{ font-size:clamp(24px,8vw,32px); }
+    .sub{ font-size:12.5px; }
+    .hero-row{ flex-direction:column; align-items:flex-start; gap:14px; }
+    .ring-wrap{ width:68px; height:68px; }
+    .ring-label{ font-size:15px; }
+    .mini-stats{ display:grid; grid-template-columns:1fr 1fr; width:100%; gap:8px; }
+    .mini{ min-width:0; padding:9px 11px; }
+    .toolbar{ gap:7px; }
+    #search{ flex:1 1 100%; order:-1; }
+    button.ghost{ font-size:11px; padding:8px 11px; flex:1 1 auto; text-align:center; }
+    .track-tabs{ gap:7px; }
+    .tab-btn{ padding:10px 6px; font-size:12.5px; border-radius:12px; }
+    .rail{ padding-left:28px; }
+    .group-head{ padding-left:28px; }
+    .station-index{ left:-28px; width:24px; height:24px; font-size:10px; }
+    .station-head{ padding:12px 12px; }
+    .item{ padding:10px 12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){ .chev,.bar>span,.station-card,.badge-current,h1,body::before,.kicker::before{ transition:none; animation:none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="kicker">DAY 1 → GRADUATION · TWO TRACKS, RUN IN PARALLEL</div>
+    <h1>Two Rails</h1>
+    <p class="sub">Your DSA and Full Stack roadmap, side by side — each topic includes the core concept, a worked example, and the source to practice against.</p>
+    <div class="hero-row">
+      <div class="ring-block">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 100 100">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="var(--amber-deep)"></stop>
+                <stop offset="100%" stop-color="var(--teal-deep)"></stop>
+              </linearGradient>
+            </defs>
+            <circle class="ring-track" cx="50" cy="50" r="42"></circle>
+            <circle class="ring-fill" id="ringFill" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="264"></circle>
+          </svg>
+          <div class="ring-label" id="ringLabel">0%</div>
+        </div>
+        <div class="ring-meta">
+          <div class="t1">Overall progress</div>
+          <div class="t2" id="overallCount">0 / 0 items</div>
+        </div>
+      </div>
+      <div class="mini-stats">
+        <div class="mini dsa"><div class="num" id="statDsaPct">0%</div><div class="lbl" id="statDsaCount">0/0 DSA</div></div>
+        <div class="mini fs"><div class="num" id="statFsPct">0%</div><div class="lbl" id="statFsCount">0/0 FULL STACK</div></div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <input id="search" type="text" placeholder="Filter by topic or problem name…" />
+      <button class="ghost" id="conceptsBtn">Hide concepts</button>
+      <button class="ghost" id="expandAllBtn">Expand all</button>
+      <button class="ghost" id="collapseAllBtn">Collapse all</button>
+      <button class="ghost" id="resetBtn">Reset progress</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="track-tabs">
+    <button class="tab-btn dsa active" data-track="dsa" type="button">
+      <span class="tab-dot"></span>DSA<span class="tab-pct" id="tabDsaPct">0%</span>
+    </button>
+    <button class="tab-btn fs" data-track="fs" type="button">
+      <span class="tab-dot"></span>Full Stack<span class="tab-pct" id="tabFsPct">0%</span>
+    </button>
+  </div>
+  <div class="tracks">
+    <section class="track dsa active">
+      <div class="track-head"><h2>DSA</h2><span class="pct" id="dsaHeadPct">0%</span></div>
+      <div class="rail" id="dsaRail"></div>
+    </section>
+    <section class="track fs">
+      <div class="track-head"><h2>Full Stack</h2><span class="pct" id="fsHeadPct">0%</span></div>
+      <div class="rail" id="fsRail"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="note">
+  Sources: DSA practice links go to the exact LeetCode problem where the roadmap names one, or the topic tag for concept-only steps. Full Stack links go to MDN, official docs, or the referenced spec. Progress and your last-opened tab are saved to this browser (<code>localStorage</code>), so they'll be there next time you open this same file in the same browser on this device — clearing browsing data or opening the file in a different browser starts fresh.
+</footer>
+
+<script>
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+const dsaPhases = [
+  {id:'p0', title:'Programming Foundation', current:true,
+   concept:'Every technique after this phase is judged by Big-O: how run time and memory grow as input size n grows. A single loop over n elements is O(n); a loop inside a loop is O(n²). Getting fluent at reading and predicting this from code is the foundation for every phase below.',
+   example:{lang:'java', code:
+`// O(n) - one pass
+int sum(int[] arr){
+    int total = 0;
+    for (int x : arr) total += x;   // n steps
+    return total;
+}
+
+// O(n^2) - nested pass
+boolean hasDuplicate(int[] arr){
+    for (int i = 0; i < arr.length; i++)
+        for (int j = i + 1; j < arr.length; j++)
+            if (arr[i] == arr[j]) return true;
+    return false;
+}`},
+   items:[
+    {n:'Java revision: I/O, variables, conditions, loops', tag:'concept', url:'https://leetcode.com/problemset/?difficulty=EASY'},
+    {n:'Methods, arrays, strings basics', tag:'concept', url:'https://leetcode.com/tag/array/'},
+    {n:'OOP basics', tag:'concept', url:null},
+    {n:'Time & space complexity', tag:'concept', url:'https://leetcode.com/tag/array/'}
+  ]},
+  {id:'p1', title:'Arrays & Hashing', current:true,
+   concept:'A hash map trades a bit of memory for O(1) average lookup time. Whenever a brute-force solution checks "have I seen this value before?" with a nested loop (O(n²)), storing seen values in a HashMap or HashSet usually collapses it to a single O(n) pass.',
+   example:{lang:'java', code:
+`// Two Sum - O(n) with a HashMap
+int[] twoSum(int[] nums, int target){
+    Map<Integer,Integer> seen = new HashMap<>();
+    for (int i = 0; i < nums.length; i++){
+        int need = target - nums[i];
+        if (seen.containsKey(need))
+            return new int[]{seen.get(need), i};
+        seen.put(nums[i], i);
+    }
+    return new int[]{};
+}`},
+   items:[
+    {n:'Arrays traversal & frequency counting', tag:'concept', url:'https://leetcode.com/tag/array/'},
+    {n:'HashMap / HashSet patterns', tag:'concept', url:'https://leetcode.com/tag/hash-table/'},
+    {n:'Two Sum', tag:'#1', url:'https://leetcode.com/problems/two-sum/'},
+    {n:'Contains Duplicate', tag:'#217', url:'https://leetcode.com/problems/contains-duplicate/'},
+    {n:'Valid Anagram', tag:'#242', url:'https://leetcode.com/problems/valid-anagram/'},
+    {n:'Group Anagrams', tag:'#49', url:'https://leetcode.com/problems/group-anagrams/'},
+    {n:'Product of Array Except Self', tag:'#238', url:'https://leetcode.com/problems/product-of-array-except-self/'},
+    {n:'Prefix sum practice', tag:'concept', url:'https://leetcode.com/tag/prefix-sum/'},
+    {n:"Kadane's algorithm — Maximum Subarray", tag:'#53', url:'https://leetcode.com/problems/maximum-subarray/'}
+  ]},
+  {id:'p2', title:'Two Pointers',
+   concept:'On sorted data, two indices moving toward each other (or one chasing the other) can replace a nested loop. Each pointer moves at most n times total, so the whole scan is O(n) instead of O(n²).',
+   example:{lang:'java', code:
+`// Pair with target sum in a sorted array - O(n)
+int[] pairSum(int[] nums, int target){
+    int lo = 0, hi = nums.length - 1;
+    while (lo < hi){
+        int sum = nums[lo] + nums[hi];
+        if (sum == target) return new int[]{lo, hi};
+        if (sum < target) lo++; else hi--;
+    }
+    return new int[]{};
+}`},
+   items:[
+    {n:'Opposite / same direction pointer patterns', tag:'concept', url:'https://leetcode.com/tag/two-pointers/'},
+    {n:'Two Sum II (Pair Sum, sorted array)', tag:'#167', url:'https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/'},
+    {n:'3Sum', tag:'#15', url:'https://leetcode.com/problems/3sum/'},
+    {n:'Container With Most Water', tag:'#11', url:'https://leetcode.com/problems/container-with-most-water/'},
+    {n:'Remove Duplicates from Sorted Array', tag:'#26', url:'https://leetcode.com/problems/remove-duplicates-from-sorted-array/'},
+    {n:'Move Zeroes', tag:'#283', url:'https://leetcode.com/problems/move-zeroes/'},
+    {n:'Valid Palindrome', tag:'#125', url:'https://leetcode.com/problems/valid-palindrome/'}
+  ]},
+  {id:'p3', title:'Sliding Window',
+   concept:'A window [left, right] grows by moving right and shrinks by moving left, so each element enters and leaves the window at most once — O(n) total instead of recomputing a substring/subarray from scratch at every position.',
+   example:{lang:'java', code:
+`// Longest substring without repeating characters
+int lengthOfLongestSubstring(String s){
+    Set<Character> window = new HashSet<>();
+    int left = 0, best = 0;
+    for (int right = 0; right < s.length(); right++){
+        while (window.contains(s.charAt(right)))
+            window.remove(s.charAt(left++));
+        window.add(s.charAt(right));
+        best = Math.max(best, right - left + 1);
+    }
+    return best;
+}`},
+   items:[
+    {n:'Fixed vs variable window patterns', tag:'concept', url:'https://leetcode.com/tag/sliding-window/'},
+    {n:'Longest Substring Without Repeating Characters', tag:'#3', url:'https://leetcode.com/problems/longest-substring-without-repeating-characters/'},
+    {n:'Maximum sum subarray of size K', tag:'concept', url:'https://leetcode.com/tag/sliding-window/'},
+    {n:'Minimum Window Substring', tag:'#76', url:'https://leetcode.com/problems/minimum-window-substring/'},
+    {n:'Permutation in String', tag:'#567', url:'https://leetcode.com/problems/permutation-in-string/'}
+  ]},
+  {id:'p4', title:'Strings',
+   concept:'Java strings are immutable, so repeated concatenation in a loop is O(n²); use a char array or StringBuilder instead. Anagram and palindrome checks usually come down to a 26-length frequency array or two-pointer scan.',
+   example:{lang:'java', code:
+`boolean isAnagram(String s, String t){
+    if (s.length() != t.length()) return false;
+    int[] freq = new int[26];
+    for (char c : s.toCharArray()) freq[c - 'a']++;
+    for (char c : t.toCharArray()) freq[c - 'a']--;
+    for (int f : freq) if (f != 0) return false;
+    return true;
+}`},
+   items:[
+    {n:'String manipulation & frequency counting', tag:'concept', url:'https://leetcode.com/tag/string/'},
+    {n:'Palindrome checks', tag:'concept', url:'https://leetcode.com/tag/string/'},
+    {n:'Anagram problems', tag:'concept', url:'https://leetcode.com/tag/string/'},
+    {n:'String Compression', tag:'#443', url:'https://leetcode.com/problems/string-compression/'},
+    {n:'Longest Common Prefix', tag:'#14', url:'https://leetcode.com/problems/longest-common-prefix/'}
+  ]},
+  {id:'p5', title:'Stack & Queue',
+   concept:'A stack (LIFO) naturally matches nested/paired structures like brackets. A monotonic stack keeps elements in increasing or decreasing order, letting "next greater/smaller element" problems run in O(n) instead of O(n²).',
+   example:{lang:'java', code:
+`boolean isValid(String s){
+    Deque<Character> stack = new ArrayDeque<>();
+    Map<Character,Character> pairs = Map.of(')','(',']','[','}','{');
+    for (char c : s.toCharArray()){
+        if (!pairs.containsKey(c)) stack.push(c);
+        else if (stack.isEmpty() || stack.pop() != pairs.get(c)) return false;
+    }
+    return stack.isEmpty();
+}`},
+   items:[
+    {n:'Stack / queue / deque fundamentals', tag:'concept', url:'https://leetcode.com/tag/stack/'},
+    {n:'Monotonic stack pattern', tag:'concept', url:'https://leetcode.com/tag/monotonic-stack/'},
+    {n:'Valid Parentheses', tag:'#20', url:'https://leetcode.com/problems/valid-parentheses/'},
+    {n:'Min Stack', tag:'#155', url:'https://leetcode.com/problems/min-stack/'},
+    {n:'Next Greater Element I', tag:'#496', url:'https://leetcode.com/problems/next-greater-element-i/'},
+    {n:'Daily Temperatures', tag:'#739', url:'https://leetcode.com/problems/daily-temperatures/'}
+  ]},
+  {id:'p6', title:'Linked List',
+   concept:'Linked lists are manipulated by rewiring pointers, not shifting elements. A dummy head node avoids special-casing the first element, and the fast/slow pointer trick finds the middle or detects a cycle in one pass.',
+   example:{lang:'java', code:
+`ListNode reverseList(ListNode head){
+    ListNode prev = null;
+    while (head != null){
+        ListNode next = head.next;
+        head.next = prev;
+        prev = head;
+        head = next;
+    }
+    return prev;
+}`},
+   items:[
+    {n:'Singly/doubly linked list insertion & deletion', tag:'concept', url:'https://leetcode.com/tag/linked-list/'},
+    {n:'Reverse Linked List', tag:'#206', url:'https://leetcode.com/problems/reverse-linked-list/'},
+    {n:'Middle of the Linked List', tag:'#876', url:'https://leetcode.com/problems/middle-of-the-linked-list/'},
+    {n:'Linked List Cycle', tag:'#141', url:'https://leetcode.com/problems/linked-list-cycle/'},
+    {n:'Merge Two Sorted Lists', tag:'#21', url:'https://leetcode.com/problems/merge-two-sorted-lists/'},
+    {n:'Remove Nth Node From End of List', tag:'#19', url:'https://leetcode.com/problems/remove-nth-node-from-end-of-list/'}
+  ]},
+  {id:'p7', title:'Binary Search',
+   concept:'On sorted or monotonic data, comparing the middle element halves the search space every step, giving O(log n). "Binary search on the answer" applies the same idea to optimization problems: guess a value, check feasibility, narrow the range.',
+   example:{lang:'java', code:
+`int search(int[] nums, int target){
+    int lo = 0, hi = nums.length - 1;
+    while (lo <= hi){
+        int mid = lo + (hi - lo) / 2;
+        if (nums[mid] == target) return mid;
+        if (nums[mid] < target) lo = mid + 1; else hi = mid - 1;
+    }
+    return -1;
+}`},
+   items:[
+    {n:'Binary Search', tag:'#704', url:'https://leetcode.com/problems/binary-search/'},
+    {n:'Find First and Last Position of Element', tag:'#34', url:'https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/'},
+    {n:'Search Insert Position', tag:'#35', url:'https://leetcode.com/problems/search-insert-position/'},
+    {n:'Search in Rotated Sorted Array', tag:'#33', url:'https://leetcode.com/problems/search-in-rotated-sorted-array/'},
+    {n:'Binary search on the answer', tag:'concept', url:'https://leetcode.com/tag/binary-search/'},
+    {n:'Koko Eating Bananas', tag:'#875', url:'https://leetcode.com/problems/koko-eating-bananas/'},
+    {n:'Capacity To Ship Packages Within D Days', tag:'#1011', url:'https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/'}
+  ]},
+  {id:'p8', title:'Recursion & Backtracking',
+   concept:'Backtracking builds a solution one choice at a time, and undoes ("backtracks") the last choice when it can\'t lead to a valid answer. It systematically explores a decision tree instead of listing every possibility by hand.',
+   example:{lang:'java', code:
+`void subsets(int[] nums, int i, List<Integer> path, List<List<Integer>> res){
+    if (i == nums.length){ res.add(new ArrayList<>(path)); return; }
+    subsets(nums, i + 1, path, res);          // skip nums[i]
+    path.add(nums[i]);
+    subsets(nums, i + 1, path, res);          // take nums[i]
+    path.remove(path.size() - 1);             // backtrack
+}`},
+   items:[
+    {n:'Recursion basics & recursion tree', tag:'concept', url:'https://leetcode.com/tag/recursion/'},
+    {n:'Subsets', tag:'#78', url:'https://leetcode.com/problems/subsets/'},
+    {n:'Permutations', tag:'#46', url:'https://leetcode.com/problems/permutations/'},
+    {n:'Combination Sum', tag:'#39', url:'https://leetcode.com/problems/combination-sum/'},
+    {n:'N-Queens', tag:'#51', url:'https://leetcode.com/problems/n-queens/'},
+    {n:'Word Search', tag:'#79', url:'https://leetcode.com/problems/word-search/'}
+  ]},
+  {id:'p9', title:'Trees',
+   concept:'Most tree problems decompose into "solve the left subtree, solve the right subtree, combine" — a natural fit for recursion (DFS). Level-by-level problems instead use a queue (BFS).',
+   example:{lang:'java', code:
+`int maxDepth(TreeNode root){
+    if (root == null) return 0;
+    return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
+}`},
+   items:[
+    {n:'Binary tree DFS/BFS traversals', tag:'concept', url:'https://leetcode.com/tag/binary-tree/'},
+    {n:'Binary Tree Level Order Traversal', tag:'#102', url:'https://leetcode.com/problems/binary-tree-level-order-traversal/'},
+    {n:'Maximum Depth of Binary Tree', tag:'#104', url:'https://leetcode.com/problems/maximum-depth-of-binary-tree/'},
+    {n:'Diameter of Binary Tree', tag:'#543', url:'https://leetcode.com/problems/diameter-of-binary-tree/'},
+    {n:'Balanced Binary Tree', tag:'#110', url:'https://leetcode.com/problems/balanced-binary-tree/'},
+    {n:'Lowest Common Ancestor of a BST', tag:'#235', url:'https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/'},
+    {n:'Validate Binary Search Tree', tag:'#98', url:'https://leetcode.com/problems/validate-binary-search-tree/'}
+  ]},
+  {id:'p10', title:'Heap / Priority Queue',
+   concept:'When you only need the k smallest/largest values out of n, a heap of size k is far cheaper than sorting everything: O(n log k) instead of O(n log n).',
+   example:{lang:'java', code:
+`int findKthLargest(int[] nums, int k){
+    PriorityQueue<Integer> minHeap = new PriorityQueue<>();
+    for (int x : nums){
+        minHeap.offer(x);
+        if (minHeap.size() > k) minHeap.poll();
+    }
+    return minHeap.peek();
+}`},
+   items:[
+    {n:'Min/max heap & Java PriorityQueue', tag:'concept', url:'https://leetcode.com/tag/heap-priority-queue/'},
+    {n:'Kth Largest Element in an Array', tag:'#215', url:'https://leetcode.com/problems/kth-largest-element-in-an-array/'},
+    {n:'K Closest Points to Origin', tag:'#973', url:'https://leetcode.com/problems/k-closest-points-to-origin/'},
+    {n:'Top K Frequent Elements', tag:'#347', url:'https://leetcode.com/problems/top-k-frequent-elements/'},
+    {n:'Merge K Sorted Lists', tag:'#23', url:'https://leetcode.com/problems/merge-k-sorted-lists/'}
+  ]},
+  {id:'p11', title:'Graphs',
+   concept:'Model relationships as an adjacency list, then BFS/DFS answer reachability and shortest-path-in-unweighted-graph questions. Topological sort orders nodes so every dependency comes before what depends on it.',
+   example:{lang:'java', code:
+`int numIslands(char[][] grid){
+    int count = 0;
+    for (int r = 0; r < grid.length; r++)
+        for (int c = 0; c < grid[0].length; c++)
+            if (grid[r][c] == '1'){ count++; sink(grid, r, c); }
+    return count;
+}
+void sink(char[][] g, int r, int c){
+    if (r<0||c<0||r>=g.length||c>=g[0].length||g[r][c]!='1') return;
+    g[r][c] = '0';
+    sink(g,r+1,c); sink(g,r-1,c); sink(g,r,c+1); sink(g,r,c-1);
+}`},
+   items:[
+    {n:'Graph representation, BFS/DFS', tag:'concept', url:'https://leetcode.com/tag/graph/'},
+    {n:'Number of Islands (components)', tag:'#200', url:'https://leetcode.com/problems/number-of-islands/'},
+    {n:'Course Schedule (cycle detection + topo sort)', tag:'#207', url:'https://leetcode.com/problems/course-schedule/'},
+    {n:'Is Graph Bipartite?', tag:'#785', url:'https://leetcode.com/problems/is-graph-bipartite/'},
+    {n:'Network Delay Time (Dijkstra)', tag:'#743', url:'https://leetcode.com/problems/network-delay-time/'},
+    {n:'Redundant Connection (Union-Find / DSU)', tag:'#684', url:'https://leetcode.com/problems/redundant-connection/'},
+    {n:'Min Cost to Connect All Points (MST)', tag:'#1584', url:'https://leetcode.com/problems/min-cost-to-connect-all-points/'}
+  ]},
+  {id:'p12', title:'Greedy',
+   concept:'A greedy algorithm makes the locally best choice at every step and never reconsiders it. It only gives the correct global answer when the problem has the "greedy-choice property" — proving that matters as much as writing the code.',
+   example:{lang:'java', code:
+`// Merge overlapping intervals - sort by start, then greedily extend
+int[][] merge(int[][] intervals){
+    Arrays.sort(intervals, (a,b) -> a[0]-b[0]);
+    List<int[]> res = new ArrayList<>();
+    for (int[] iv : intervals){
+        if (!res.isEmpty() && iv[0] <= res.get(res.size()-1)[1])
+            res.get(res.size()-1)[1] = Math.max(res.get(res.size()-1)[1], iv[1]);
+        else res.add(iv);
+    }
+    return res.toArray(new int[0][]);
+}`},
+   items:[
+    {n:'Activity selection pattern', tag:'concept', url:'https://leetcode.com/tag/greedy/'},
+    {n:'Jump Game', tag:'#55', url:'https://leetcode.com/problems/jump-game/'},
+    {n:'Gas Station', tag:'#134', url:'https://leetcode.com/problems/gas-station/'},
+    {n:'Merge Intervals', tag:'#56', url:'https://leetcode.com/problems/merge-intervals/'},
+    {n:'Non-overlapping Intervals', tag:'#435', url:'https://leetcode.com/problems/non-overlapping-intervals/'}
+  ]},
+  {id:'p13', title:'Dynamic Programming',
+   concept:'DP applies when a problem breaks into overlapping subproblems (the same smaller question gets asked repeatedly). Caching each subproblem\'s answer — memoization (top-down) or tabulation (bottom-up) — turns exponential recursion into polynomial time.',
+   example:{lang:'java', code:
+`int climbStairs(int n){
+    if (n <= 2) return n;
+    int[] dp = new int[n + 1];
+    dp[1] = 1; dp[2] = 2;
+    for (int i = 3; i <= n; i++)
+        dp[i] = dp[i-1] + dp[i-2];
+    return dp[n];
+}`},
+   items:[
+    {n:'Memoization vs tabulation', tag:'concept', url:'https://leetcode.com/tag/dynamic-programming/'},
+    {n:'Climbing Stairs', tag:'#70', url:'https://leetcode.com/problems/climbing-stairs/'},
+    {n:'House Robber', tag:'#198', url:'https://leetcode.com/problems/house-robber/'},
+    {n:'Coin Change', tag:'#322', url:'https://leetcode.com/problems/coin-change/'},
+    {n:'Longest Common Subsequence', tag:'#1143', url:'https://leetcode.com/problems/longest-common-subsequence/'},
+    {n:'Longest Increasing Subsequence', tag:'#300', url:'https://leetcode.com/problems/longest-increasing-subsequence/'},
+    {n:'Partition Equal Subset Sum (0/1 Knapsack)', tag:'#416', url:'https://leetcode.com/problems/partition-equal-subset-sum/'},
+    {n:'Unique Paths (Grid DP)', tag:'#62', url:'https://leetcode.com/problems/unique-paths/'}
+  ]},
+  {id:'p14', title:'Advanced DSA',
+   concept:'Specialized structures solve specific access patterns fast: a Trie shares common prefixes for O(word length) lookups, bitmasks pack small sets into integers for cheap state comparisons, and segment trees answer range queries in O(log n) after O(n) build.',
+   example:{lang:'java', code:
+`class Trie {
+    Map<Character,Trie> children = new HashMap<>();
+    boolean isWord;
+    void insert(String word){
+        Trie node = this;
+        for (char c : word.toCharArray())
+            node = node.children.computeIfAbsent(c, k -> new Trie());
+        node.isWord = true;
+    }
+}`},
+   items:[
+    {n:'Implement Trie (Prefix Tree)', tag:'#208', url:'https://leetcode.com/problems/implement-trie-prefix-tree/'},
+    {n:'Single Number (bit manipulation)', tag:'#136', url:'https://leetcode.com/problems/single-number/'},
+    {n:'Counting Bits', tag:'#338', url:'https://leetcode.com/problems/counting-bits/'},
+    {n:'Range Sum Query — Mutable (segment tree basics)', tag:'#307', url:'https://leetcode.com/problems/range-sum-query-mutable/'},
+    {n:'Word Search II (advanced graphs + trie)', tag:'#212', url:'https://leetcode.com/problems/word-search-ii/'}
+  ]}
+];
+
+const fsCategories = [
+  {id:'html', group:'Frontend', title:'HTML', current:true,
+   concept:'HTML describes structure and meaning, not appearance. Using the semantic tag for the job (nav, article, button) instead of a generic div gives you free accessibility and SEO benefits, because browsers and screen readers understand the document tree.',
+   example:{lang:'html', code:
+`<article>
+  <h1>Post title</h1>
+  <p>Lead paragraph…</p>
+  <button type="submit">Save</button>
+</article>`},
+   items:[
+    {n:'Document structure & elements', url:'https://developer.mozilla.org/en-US/docs/Web/HTML'},
+    {n:'Attributes, headings, paragraphs, links, images, lists', url:'https://developer.mozilla.org/en-US/docs/Web/HTML/Element'},
+    {n:'Tables', url:'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/table'},
+    {n:'Forms, inputs, labels, buttons', url:'https://developer.mozilla.org/en-US/docs/Learn/Forms'},
+    {n:'name / id / class conventions', url:'https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes'},
+    {n:'Semantic HTML & accessibility', url:'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/Heading_Elements'},
+    {n:'SEO basics', url:'https://developer.mozilla.org/en-US/docs/Web/HTML'}
+  ]},
+  {id:'css', group:'Frontend', title:'CSS',
+   concept:'Every element is a box (content, padding, border, margin). Flexbox distributes space along one axis; Grid handles two axes at once. Learning which one fits a layout beats memorizing individual properties.',
+   example:{lang:'css', code:
+`.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}`},
+   items:[
+    {n:'Selectors & units', url:'https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_selectors'},
+    {n:'Box model, margin/padding', url:'https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_box_model'},
+    {n:'Display & position', url:'https://developer.mozilla.org/en-US/docs/Web/CSS/position'},
+    {n:'Flexbox', url:'https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_flexible_box_layout'},
+    {n:'Grid', url:'https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout'},
+    {n:'Responsive design & media queries', url:'https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_media_queries'},
+    {n:'Transitions & animations', url:'https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_animations'}
+  ]},
+  {id:'js', group:'Frontend', title:'JavaScript',
+   concept:'A closure lets an inner function remember variables from the scope it was created in, even after that scope has returned — the basis for private state and callbacks. async/await is syntax sugar over Promises, making asynchronous code read top-to-bottom.',
+   example:{lang:'javascript', code:
+`async function loadUser(id) {
+  const res = await fetch(\`/api/users/\${id}\`);
+  if (!res.ok) throw new Error('Request failed');
+  return res.json();
+}`},
+   items:[
+    {n:'Variables, data types, operators, conditions, loops', url:'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide'},
+    {n:'Functions, arrays, objects, destructuring, spread/rest', url:'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions'},
+    {n:'Array methods', url:'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array'},
+    {n:'DOM & events', url:'https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model'},
+    {n:'Forms & validation', url:'https://developer.mozilla.org/en-US/docs/Learn/Forms/Form_validation'},
+    {n:'ES6+, scope, closures, callbacks', url:'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures'},
+    {n:'Promises & async/await', url:'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises'},
+    {n:'Fetch API & JSON', url:'https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API'},
+    {n:'Errors & modules', url:'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules'},
+    {n:'localStorage', url:'https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage'}
+  ]},
+  {id:'git', group:'Tools & DevOps', title:'Git & GitHub',
+   concept:'A branch is just a movable pointer to a commit, which is why creating one is instant. The standard workflow is: branch off main for a feature, commit small changes, then open a pull request so the diff can be reviewed before merging.',
+   example:{lang:'bash', code:
+`git checkout -b feature/login
+git add .
+git commit -m "Add login form validation"
+git push -u origin feature/login
+# then open a Pull Request on GitHub`},
+   items:[
+    {n:'Git basics & commits', url:'https://git-scm.com/doc'},
+    {n:'Branches & merging', url:'https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging'},
+    {n:'Pull requests & GitHub workflow', url:'https://docs.github.com/en/pull-requests'}
+  ]},
+  {id:'react', group:'Frontend', title:'React',
+   concept:'A component re-renders whenever its state changes. useState holds that state; useEffect runs side effects (fetching data, subscriptions) in sync with rendering rather than during it.',
+   example:{lang:'javascript', code:
+`function Counter() {
+  const [count, setCount] = useState(0);
+  return (
+    <button onClick={() => setCount(count + 1)}>
+      Clicked {count} times
+    </button>
+  );
+}`},
+   items:[
+    {n:'Components, JSX, props, state', url:'https://react.dev/learn'},
+    {n:'Events & conditional rendering', url:'https://react.dev/learn/responding-to-events'},
+    {n:'Lists & forms', url:'https://react.dev/learn/rendering-lists'},
+    {n:'Hooks: useState, useEffect, useRef', url:'https://react.dev/reference/react'},
+    {n:'Context API', url:'https://react.dev/learn/passing-data-deeply-with-context'},
+    {n:'Routing', url:'https://reactrouter.com/'},
+    {n:'Calling APIs & authentication', url:'https://react.dev/learn/synchronizing-with-effects'},
+    {n:'State management', url:'https://redux.js.org/'},
+    {n:'Performance & deployment', url:'https://react.dev/learn/start-a-new-react-project'}
+  ]},
+  {id:'node', group:'Backend', title:'Node.js',
+   concept:'Node runs JavaScript outside the browser on a single thread, but I/O (files, network) is non-blocking: it hands the work to the system and fires a callback/promise when done, instead of freezing the thread while it waits.',
+   example:{lang:'javascript', code:
+`const fs = require('fs/promises');
+
+async function readConfig() {
+  const data = await fs.readFile('config.json', 'utf8');
+  return JSON.parse(data);
+}`},
+   items:[
+    {n:'Runtime & npm', url:'https://nodejs.org/en/docs'},
+    {n:'Modules & file system', url:'https://nodejs.org/api/fs.html'},
+    {n:'HTTP & environment variables', url:'https://nodejs.org/api/http.html'}
+  ]},
+  {id:'express', group:'Backend', title:'Express.js & APIs',
+   concept:'Every request flows through a chain of middleware functions before reaching a route handler. Each middleware can inspect, modify, or short-circuit the request — that\'s how logging, auth checks, and validation get layered on without cluttering route logic.',
+   example:{lang:'javascript', code:
+`app.use(express.json());
+
+app.get('/api/users/:id', (req, res) => {
+  const user = findUser(req.params.id);
+  if (!user) return res.status(404).json({ error: 'Not found' });
+  res.json(user);
+});`},
+   items:[
+    {n:'Servers, routes, middleware, controllers', url:'https://expressjs.com/en/guide/routing.html'},
+    {n:'REST API design', url:'https://expressjs.com/en/guide/using-middleware.html'},
+    {n:'Validation & error handling', url:'https://expressjs.com/en/guide/error-handling.html'},
+    {n:'Postman, HTTP methods, status codes, headers, JSON', url:'https://developer.mozilla.org/en-US/docs/Web/HTTP/Status'}
+  ]},
+  {id:'postgres', group:'Database', title:'PostgreSQL',
+   concept:'Data lives in normalized tables linked by foreign keys, so a JOIN reassembles related rows at query time instead of duplicating data. SQL is declarative — you describe the result you want, not the loop to get it.',
+   example:{lang:'sql', code:
+`SELECT orders.id, users.name
+FROM orders
+JOIN users ON users.id = orders.user_id
+WHERE orders.status = 'paid'
+ORDER BY orders.created_at DESC;`},
+   items:[
+    {n:'Database fundamentals, tables, keys', url:'https://www.postgresql.org/docs/current/tutorial.html'},
+    {n:'CRUD: SELECT, WHERE', url:'https://www.postgresql.org/docs/current/dml.html'},
+    {n:'JOIN, GROUP BY, ORDER BY', url:'https://www.postgresql.org/docs/current/queries-table-expressions.html'},
+    {n:'Subqueries & indexes', url:'https://www.postgresql.org/docs/current/indexes.html'},
+    {n:'Transactions & normalization', url:'https://www.postgresql.org/docs/current/tutorial-transactions.html'}
+  ]},
+  {id:'mongo', group:'Database', title:'MongoDB',
+   concept:'Documents are flexible JSON-like records grouped into collections, with no fixed schema at the database level. Mongoose adds an application-level schema on top, so your Node code can still validate shape and types.',
+   example:{lang:'javascript', code:
+`const userSchema = new mongoose.Schema({
+  name: String,
+  email: { type: String, required: true, unique: true }
+});
+const User = mongoose.model('User', userSchema);
+const user = await User.findOne({ email: 'a@b.com' });`},
+   items:[
+    {n:'Documents & collections', url:'https://www.mongodb.com/docs/manual/core/databases-and-collections/'},
+    {n:'CRUD & queries', url:'https://www.mongodb.com/docs/manual/crud/'},
+    {n:'Mongoose schemas & relationships', url:'https://mongoosejs.com/docs/guide.html'}
+  ]},
+  {id:'auth', group:'Backend', title:'Authentication & Security',
+   concept:'Never store a password directly — hash it with bcrypt so even a database leak doesn\'t expose the original. JWTs let a server issue a signed token containing claims (like user id); any server can verify the signature without a shared session store, which is why they scale well.',
+   example:{lang:'javascript', code:
+`const hash = await bcrypt.hash(plainPassword, 10);
+// ...on login:
+const ok = await bcrypt.compare(plainPassword, hash);
+const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, { expiresIn: '1h' });`},
+   items:[
+    {n:'Register/login & password hashing (bcrypt)', url:'https://www.npmjs.com/package/bcrypt'},
+    {n:'JWT & sessions/cookies', url:'https://jwt.io/introduction'},
+    {n:'Authorization & RBAC', url:'https://owasp.org/www-community/Broken_Access_Control'},
+    {n:'CORS', url:'https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS'},
+    {n:'XSS, CSRF, SQL injection', url:'https://owasp.org/www-project-top-ten/'},
+    {n:'Rate limiting & secure API design', url:'https://owasp.org/www-project-api-security/'}
+  ]},
+  {id:'projects', group:'Practice & Systems', title:'Projects',
+   concept:'Each project should combine what the previous categories taught into one working app, deployed somewhere real. A clean, conventional folder structure makes the codebase easy to hand off or revisit later.',
+   example:{lang:'bash', code:
+`project/
+├── client/        # React frontend
+├── server/
+│   ├── routes/
+│   ├── controllers/
+│   └── models/
+├── .env
+└── package.json`},
+   items:[
+    {n:'Portfolio site', url:null},
+    {n:'Authentication / full-stack app', url:null},
+    {n:'One major production-style full-stack project', url:null}
+  ]},
+  {id:'docker', group:'Tools & DevOps', title:'Docker',
+   concept:'A container packages your app with its exact dependencies and OS libraries, so "works on my machine" stops being a problem. A Dockerfile describes the image as a sequence of cached layers, built once and run anywhere.',
+   example:{lang:'bash', code:
+`FROM node:20-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+CMD ["node", "server.js"]`},
+   items:[
+    {n:'Images & containers', url:'https://docs.docker.com/get-started/'},
+    {n:'Dockerfile', url:'https://docs.docker.com/engine/reference/builder/'},
+    {n:'Docker Compose', url:'https://docs.docker.com/compose/'}
+  ]},
+  {id:'aws', group:'Tools & DevOps', title:'AWS / Cloud',
+   concept:'Cloud services replace hardware you\'d own with pay-as-you-go infrastructure: EC2 for virtual servers, S3 for object storage, RDS for managed databases, and IAM to control exactly who can touch what.',
+   example:{lang:'bash', code:
+`aws s3 ls
+aws ec2 describe-instances --query \
+  "Reservations[].Instances[].State.Name"`},
+   items:[
+    {n:'EC2', url:'https://docs.aws.amazon.com/ec2/'},
+    {n:'S3', url:'https://docs.aws.amazon.com/s3/'},
+    {n:'RDS', url:'https://docs.aws.amazon.com/rds/'},
+    {n:'IAM', url:'https://docs.aws.amazon.com/iam/'},
+    {n:'VPC basics & deployment', url:'https://docs.aws.amazon.com/vpc/'}
+  ]},
+  {id:'cicd', group:'Tools & DevOps', title:'CI/CD',
+   concept:'A pipeline runs automatically on every push: install dependencies, run tests, and (if they pass) deploy. This catches breakage before it reaches users instead of relying on someone remembering to test manually.',
+   example:{lang:'javascript', code:
+`# .github/workflows/ci.yml
+on: [push]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install
+      - run: npm test`},
+   items:[
+    {n:'GitHub Actions', url:'https://docs.github.com/en/actions'},
+    {n:'Automated testing', url:'https://docs.github.com/en/actions/automating-builds-and-tests'},
+    {n:'Automated deployment', url:'https://docs.github.com/en/actions/deployment'}
+  ]},
+  {id:'production', group:'Practice & Systems', title:'Production & System Design',
+   concept:'Caching (e.g. Redis) stores the result of an expensive operation so the next request skips the work. A load balancer spreads incoming traffic across multiple app instances, which is what lets a system scale horizontally instead of buying a bigger single server.',
+   example:{lang:'javascript', code:
+`const cached = await redis.get(\`user:\${id}\`);
+if (cached) return JSON.parse(cached);
+const user = await db.users.findById(id);
+await redis.set(\`user:\${id}\`, JSON.stringify(user), 'EX', 300);
+return user;`},
+   items:[
+    {n:'Architecture & load balancers', url:'https://github.com/donnemartin/system-design-primer'},
+    {n:'Caching & Redis', url:'https://redis.io/docs/latest/'},
+    {n:'Scaling & queues basics', url:'https://github.com/donnemartin/system-design-primer'},
+    {n:'Logging & monitoring', url:'https://github.com/donnemartin/system-design-primer'},
+    {n:'System design fundamentals', url:'https://github.com/donnemartin/system-design-primer'}
+  ]}
+];
+
+let progress = {};
+
+// Storage: uses the host app's window.storage when this page runs inside
+// a Claude artifact; otherwise (opened as a plain file/webpage, e.g. on
+// your phone) it falls back to the browser's own localStorage so your
+// progress still survives closing and reopening the page.
+const store = {
+  async get(key){
+    if (window.storage){
+      try{
+        const res = await window.storage.get(key, false);
+        return res ? res.value : null;
+      }catch(e){ /* key not set yet, or storage unavailable — fall through */ }
+    }
+    try{ return localStorage.getItem(key); }catch(e){ return null; }
+  },
+  async set(key, value){
+    if (window.storage){
+      try{ await window.storage.set(key, value, false); return; }catch(e){ /* fall through */ }
+    }
+    try{ localStorage.setItem(key, value); }catch(e){ /* private mode etc — ignore */ }
+  }
+};
+
+async function loadProgress(){
+  try{
+    const raw = await store.get('progress');
+    if(raw) progress = JSON.parse(raw);
+  }catch(e){ progress = {}; }
+}
+async function saveProgress(){
+  await store.set('progress', JSON.stringify(progress));
+}
+
+function itemId(prefix, stationId, idx){ return prefix + '-' + stationId + '-' + idx; }
+
+// Station the user is actively studying, per track. Set by clicking a station.
+let currentPick = {};
+async function loadCurrentPick(){
+  try{ const raw = await store.get('currentPick'); if(raw) currentPick = JSON.parse(raw) || {}; }
+  catch(e){ currentPick = {}; }
+}
+async function saveCurrentPick(){ await store.set('currentPick', JSON.stringify(currentPick)); }
+
+function renderTrack(railEl, stations, prefix, groupOrder){
+  // Remember which cards were open so re-rendering (e.g. after ticking a box) doesn't collapse them
+  const hadRender = railEl.dataset.rendered === '1';
+  const openBefore = new Set([...railEl.querySelectorAll('.station-card.open')].map(c => c.dataset.sid));
+  const completeBefore = new Set([...railEl.querySelectorAll('.station-card[data-complete="1"]')].map(c => c.dataset.sid));
+  const prevCurrent = railEl.dataset.curSid || '';
+  railEl.innerHTML = '';
+  railEl.dataset.rendered = '1';
+  const ordered = groupOrder ? groupOrder.flatMap(g => stations.filter(s => s.group === g)) : stations;
+
+  // "Current" is computed live from actual progress — the first station in
+  // order that isn't finished yet. This is the only one that auto-opens.
+  // A station that's been completed never stays force-open just because
+  // the original roadmap data happened to flag it as a starting point.
+  const completion = ordered.map(station => {
+    const doneCount = station.items.filter((it,i) => progress[itemId(prefix, station.id, i)]).length;
+    const total = station.items.length;
+    return { doneCount, total, isComplete: total > 0 && doneCount === total };
+  });
+  const pickedIdx = ordered.findIndex(s => s.id === currentPick[prefix]);
+  let currentIdx;
+  if (pickedIdx !== -1 && !completion[pickedIdx].isComplete) currentIdx = pickedIdx;
+  else {
+    const after = completion.findIndex((c,i) => i > Math.max(pickedIdx,-1) && !c.isComplete);
+    currentIdx = after !== -1 ? after : completion.findIndex(c => !c.isComplete);
+  }
+  railEl.dataset.curSid = currentIdx !== -1 ? String(ordered[currentIdx].id) : '';
+
+  let lastGroup = null;
+  ordered.forEach((station, sIdx) => {
+    if (groupOrder && station.group !== lastGroup){
+      lastGroup = station.group;
+      const gh = document.createElement('div');
+      gh.className = 'group-head';
+      gh.dataset.group = station.group;
+      gh.innerHTML = `<span class="g-label">${station.group}</span><span class="g-line"></span>`;
+      railEl.appendChild(gh);
+    }
+
+    const { doneCount, total, isComplete } = completion[sIdx];
+    const isCurrent = sIdx === currentIdx;
+
+    const stEl = document.createElement('div');
+    stEl.className = 'station' + (isComplete ? ' complete' : '') + (isCurrent ? ' current' : '');
+
+    const index = document.createElement('div');
+    index.className = 'station-index';
+    index.textContent = String(sIdx + 1).padStart(2,'0');
+    stEl.appendChild(index);
+
+    const card = document.createElement('div');
+    card.dataset.sid = station.id;
+    card.dataset.complete = isComplete ? '1' : '0';
+    const sid = String(station.id);
+    let startOpen;
+    if (isComplete) startOpen = hadRender && openBefore.has(sid) && completeBefore.has(sid); // completed => closed (unless reopened to review)
+    else if (!hadRender) startOpen = isCurrent;
+    else startOpen = openBefore.has(sid) || (isCurrent && prevCurrent !== sid);
+    card.className = 'station-card' + (startOpen ? ' open' : '');
+
+    const head = document.createElement('div');
+    head.className = 'station-head';
+    head.innerHTML = `
+      <div class="htitle">
+        <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg>
+        <span>${station.title}</span>
+        ${isCurrent ? '<span class="badge-current">current</span>' : ''}
+      </div>
+      <span class="progress-text">${doneCount}/${total}</span>
+    `;
+    head.addEventListener('click', async () => {
+      card.classList.toggle('open');
+      if(!card.classList.contains('open')) return;
+      // Opened stage becomes the current one (move badge + highlight, no re-render)
+      railEl.querySelectorAll('.station.current').forEach(s => s.classList.remove('current'));
+      railEl.querySelectorAll('.badge-current').forEach(b => b.remove());
+      stEl.classList.add('current');
+      head.querySelector('.htitle').insertAdjacentHTML('beforeend', '<span class="badge-current">current</span>');
+      currentPick[prefix] = station.id;
+      await saveCurrentPick();
+    });
+
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    bar.innerHTML = `<span style="width:${total ? (doneCount/total*100) : 0}%"></span>`;
+
+    const body = document.createElement('div');
+    body.className = 'body';
+
+    if (station.concept){
+      const concept = document.createElement('div');
+      concept.className = 'concept';
+      concept.innerHTML = `
+        <div class="concept-label">Concept</div>
+        <p>${station.concept}</p>
+        <div class="code-panel">
+          <span class="code-lang">${station.example.lang}</span>
+          <pre><code class="language-${station.example.lang}">${esc(station.example.code)}</code></pre>
+        </div>
+      `;
+      body.appendChild(concept);
+    }
+
+    const itemsEl = document.createElement('div');
+    itemsEl.className = 'items';
+    station.items.forEach((it, i) => {
+      const id = itemId(prefix, station.id, i);
+      const checked = !!progress[id];
+      const row = document.createElement('label');
+      row.className = 'item' + (checked ? ' checked' : '');
+      row.dataset.search = (it.n + ' ' + (it.tag||'')).toLowerCase();
+      row.innerHTML = `
+        <input type="checkbox" ${checked ? 'checked' : ''} />
+        <span class="name">${it.n}</span>
+        ${it.tag ? `<span class="tag">${it.tag}</span>` : ''}
+        ${it.url ? `<a class="solve" href="${it.url}" target="_blank" rel="noopener">${it.tag && it.tag.startsWith('#') ? 'Solve' : 'Read'} →</a>` : ''}
+      `;
+      const cb = row.querySelector('input');
+      cb.addEventListener('change', async () => {
+        progress[id] = cb.checked;
+        row.classList.toggle('checked', cb.checked);
+        await saveProgress();
+        renderTrack(railEl, stations, prefix, groupOrder);
+        updateStats();
+        applyFilter(document.getElementById('search').value);
+      });
+      itemsEl.appendChild(row);
+    });
+    body.appendChild(itemsEl);
+
+    card.appendChild(head);
+    card.appendChild(bar);
+    card.appendChild(body);
+    stEl.appendChild(card);
+    railEl.appendChild(stEl);
+  });
+
+  if (window.hljs){
+    railEl.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block));
+  }
+}
+
+const fsGroupOrder = ['Frontend','Backend','Database','Tools & DevOps','Practice & Systems'];
+
+function trackTotals(stations, prefix){
+  let done = 0, total = 0;
+  stations.forEach(station => {
+    station.items.forEach((it,i) => { total++; if(progress[itemId(prefix, station.id, i)]) done++; });
+  });
+  return {done, total};
+}
+
+function updateStats(){
+  const dsa = trackTotals(dsaPhases, 'dsa');
+  const fs = trackTotals(fsCategories, 'fs');
+  const overallTotal = dsa.total + fs.total;
+  const overallDone = dsa.done + fs.done;
+
+  const dsaPct = dsa.total ? Math.round(dsa.done/dsa.total*100) : 0;
+  const fsPct = fs.total ? Math.round(fs.done/fs.total*100) : 0;
+  const overallPct = overallTotal ? Math.round(overallDone/overallTotal*100) : 0;
+
+  document.getElementById('statDsaPct').textContent = dsaPct + '%';
+  document.getElementById('statDsaCount').textContent = `${dsa.done}/${dsa.total} DSA`;
+  document.getElementById('statFsPct').textContent = fsPct + '%';
+  document.getElementById('statFsCount').textContent = `${fs.done}/${fs.total} FULL STACK`;
+  document.getElementById('dsaHeadPct').textContent = dsaPct + '% done';
+  document.getElementById('fsHeadPct').textContent = fsPct + '% done';
+  document.getElementById('tabDsaPct').textContent = dsaPct + '%';
+  document.getElementById('tabFsPct').textContent = fsPct + '%';
+
+  document.getElementById('ringLabel').textContent = overallPct + '%';
+  document.getElementById('overallCount').textContent = `${overallDone} / ${overallTotal} items`;
+  const circumference = 264;
+  const offset = circumference - (overallPct/100) * circumference;
+  document.getElementById('ringFill').style.strokeDashoffset = offset;
+}
+
+function applyFilter(q){
+  q = q.trim().toLowerCase();
+  document.querySelectorAll('.item').forEach(row => {
+    const match = !q || row.dataset.search.includes(q);
+    row.classList.toggle('hidden', !match);
+  });
+  document.querySelectorAll('.station-card').forEach(card => {
+    if(q){
+      const anyVisible = [...card.querySelectorAll('.item')].some(r => !r.classList.contains('hidden'));
+      card.style.display = anyVisible ? '' : 'none';
+      if(anyVisible) card.classList.add('open');
+    } else { card.style.display = ''; }
+  });
+  document.querySelectorAll('.group-head').forEach(gh => {
+    if(!q){ gh.style.display = ''; return; }
+    let el = gh.nextElementSibling, anyVisible = false;
+    while (el && !el.classList.contains('group-head')){
+      const card = el.querySelector && el.querySelector('.station-card');
+      if(card && card.style.display !== 'none'){ anyVisible = true; break; }
+      el = el.nextElementSibling;
+    }
+    gh.style.display = anyVisible ? '' : 'none';
+  });
+}
+
+function setActiveTab(track){
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.track === track));
+  document.querySelectorAll('.track').forEach(t => t.classList.toggle('active', t.classList.contains(track)));
+}
+
+async function init(){
+  await loadProgress();
+  await loadCurrentPick();
+  const dsaRail = document.getElementById('dsaRail');
+  const fsRail = document.getElementById('fsRail');
+  renderTrack(dsaRail, dsaPhases, 'dsa');
+  renderTrack(fsRail, fsCategories, 'fs', fsGroupOrder);
+  updateStats();
+
+  const savedTab = await store.get('activeTab');
+  setActiveTab(savedTab === 'fs' ? 'fs' : 'dsa');
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      setActiveTab(btn.dataset.track);
+      await store.set('activeTab', btn.dataset.track);
+    });
+  });
+
+  document.getElementById('search').addEventListener('input', e => applyFilter(e.target.value));
+  document.getElementById('expandAllBtn').addEventListener('click', () => {
+    document.querySelectorAll('.station-card').forEach(c => c.classList.add('open'));
+  });
+  document.getElementById('collapseAllBtn').addEventListener('click', () => {
+    document.querySelectorAll('.station-card').forEach(c => c.classList.remove('open'));
+  });
+  const conceptsBtn = document.getElementById('conceptsBtn');
+  conceptsBtn.addEventListener('click', () => {
+    document.body.classList.toggle('hide-concepts');
+    const hidden = document.body.classList.contains('hide-concepts');
+    conceptsBtn.textContent = hidden ? 'Show concepts' : 'Hide concepts';
+    conceptsBtn.classList.toggle('active', hidden);
+  });
+  document.getElementById('resetBtn').addEventListener('click', async () => {
+    if(confirm('Reset all progress? This clears every checked item.')){
+      progress = {};
+      currentPick = {};
+      await saveProgress();
+      await saveCurrentPick();
+      document.querySelectorAll('.rail').forEach(r => { r.dataset.rendered = ''; });
+      renderTrack(dsaRail, dsaPhases, 'dsa');
+      renderTrack(fsRail, fsCategories, 'fs', fsGroupOrder);
+      updateStats();
+    }
+  });
+}
+init();
+</script>
+</body>
+</html>
